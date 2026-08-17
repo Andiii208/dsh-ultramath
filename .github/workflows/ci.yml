@@ -1,0 +1,31 @@
+name: dsh-ultramath CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Package validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate package structure
+        run: node scripts/validate-package.mjs
+      - name: Verify npm pack contents
+        run: npm pack --dry-run --json > /tmp/pack.json && node -e "
+          const j = require('/tmp/pack.json')[0];
+          const files = j.files.map(f => f.path);
+          const skills = files.filter(f => f.startsWith('skills/'));
+          const presets = files.filter(f => f.startsWith('presets/'));
+          if (skills.length < 33) throw new Error('skills < 33: ' + skills.length);
+          if (presets.length < 10) throw new Error('presets < 10: ' + presets.length);
+          console.log('pack ok: ' + files.length + ' files (' + skills.length + ' skills, ' + presets.length + ' preset files)');
+        "

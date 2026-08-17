@@ -1,0 +1,50 @@
+{
+  "name": "dsh-ultramath",
+  "version": "0.1.0",
+  "description": "UltraMath 数学建模竞赛多 Agent 求解插件（registry 元数据 + bundle 机制）：把 5 个角色预设（Lead/数学家/工程师/作家/审稿人）幂等同步到 ~/.dsh/.agent-presets/，并随包分发 32 篇模型库技能文档（skills/模型库/）与根 SKILL.md 主入口技能。纯 node 半侧，无浏览器 UI，不改 DSH 核心源码。",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "schemastery": "^3.18.0"
+  },
+  "files": [
+    "lib/**",
+    "skills/**",
+    "presets/**",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "SKILL.md",
+    "README*.md",
+    "LICENSE",
+    "AGENTS.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Andiii208/dsh-ultramath.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "math-modeling",
+    "cumcm",
+    "mcm",
+    "ultramath"
+  ],
+  "scripts": {
+    "check": "node scripts/validate-package.mjs --quiet",
+    "build": "node scripts/validate-package.mjs --quiet",
+    "prepack": "node scripts/validate-package.mjs --quiet"
+  }
+}

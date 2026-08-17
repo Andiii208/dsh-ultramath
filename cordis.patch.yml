@@ -1,0 +1,12 @@
+# dsh-ultramath bundle patch: 向 web profile 的插件清单注入主机插件行。
+# 通过 package.json 的 dsh.bundle.patch 字段作为 profile bundle 层叠加在 dsh-base 之上。
+# 安装命令:
+#   dsh plugin --profile web add link:E:/数学建模/dsh-ultramath
+#   dsh plugin --profile web add github:Andiii208/dsh-ultramath
+#
+# 该行是一个按包名加载的裸插件: node 半侧 (exports ".") 在主机进程内运行,
+# 启动时把打包的 UltraMath 5 角色预设幂等同步到 ~/.dsh/.agent-presets/ultramath-*。
+# 无浏览器半侧。id 避开官方核心 row (tools/session/llm/web/permission)。
+- insert:
+    - id: ultramath
+      name: dsh-ultramath

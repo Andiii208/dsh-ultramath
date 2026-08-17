@@ -1,0 +1,6 @@
+# 插件包发布卫生
+node_modules/
+*.tgz
+.DS_Store
+*.log
+lib/*.js.map

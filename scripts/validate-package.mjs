@@ -1,0 +1,80 @@
+// dsh-ultramath 包结构校验(CI 与本地 pre-publish 共用,零外部依赖)
+// 用法: node scripts/validate-package.mjs [--quiet]
+// 退出码: 0=通过 / 1=失败
+import { execFileSync } from "node:child_process";
+import { readdirSync, existsSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const QUIET = process.argv.includes("--quiet");
+const errors = [];
+const ok = (m) => { if (!QUIET) console.log("  OK " + m); };
+const fail = (m) => errors.push(m);
+
+// 1. JSON 清单可解析且字段完整
+for (const f of ["package.json", "dsh.plugin.json"]) {
+  try {
+    const j = JSON.parse(readFileSync(join(ROOT, f), "utf8"));
+    if (f === "package.json") {
+      if (j.main !== "lib/index.js") fail("package.json main 应为 lib/index.js");
+      if (!j.dsh || !j.dsh.bundle || !j.dsh.bundle.patch) fail("package.json 缺 dsh.bundle.patch");
+      if (!j.publishConfig || j.publishConfig.access !== "public") fail("package.json 缺 publishConfig.access=public");
+    } else {
+      if (j.id !== "dsh-ultramath") fail("dsh.plugin.json id 应为 dsh-ultramath");
+      if (!Array.isArray(j.contributes && j.contributes.skills) || !j.contributes.skills.includes("ultramath"))
+        fail("dsh.plugin.json contributes.skills 缺 ultramath");
+    }
+    ok(f + " 解析通过");
+  } catch (e) {
+    fail(f + " 解析失败: " + e.message);
+  }
+}
+
+// 2. lib/index.js 语法
+try {
+  execFileSync("node", ["--check", join(ROOT, "lib/index.js")], { stdio: "pipe" });
+  ok("lib/index.js 语法检查通过");
+} catch {
+  fail("lib/index.js 语法检查失败");
+}
+
+// 3. cordis.patch.yml 关键行
+const patch = readFileSync(join(ROOT, "cordis.patch.yml"), "utf8");
+if (patch.indexOf("- insert:") >= 0 && patch.indexOf("id: ultramath") >= 0 && patch.indexOf("name: dsh-ultramath") >= 0) {
+  ok("cordis.patch.yml 含 insert 行 id=ultramath");
+} else {
+  fail("cordis.patch.yml 缺 insert 行或 id/name 不正确");
+}
+
+// 4. presets 完整性(5 角色 x 2 文件)
+const PRESETS = ["lead", "mathematician", "engineer", "writer", "reviewer"];
+for (const role of PRESETS) {
+  const dir = join(ROOT, "presets", "ultramath-" + role);
+  if (existsSync(join(dir, "preset.yml")) && existsSync(join(dir, "agent.cordis.yml"))) {
+    ok("presets/ultramath-" + role + " 完整");
+  } else {
+    fail("presets/ultramath-" + role + " 缺 preset.yml 或 agent.cordis.yml");
+  }
+}
+
+// 5. 技能库完整性(>=33 个 md)
+const skillsDir = join(ROOT, "skills", "模型库");
+const skillFiles = existsSync(skillsDir)
+  ? readdirSync(skillsDir).filter((f) => f.endsWith(".md"))
+  : [];
+if (skillFiles.length >= 33) ok("skills/模型库/ " + skillFiles.length + " 个 md");
+else fail("skills/模型库/ 应 >=33 个 md,实际 " + skillFiles.length);
+
+// 6. 必备根文件
+for (const f of ["SKILL.md", "README.md", "README.zh.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
+  if (existsSync(join(ROOT, f))) ok(f + " 存在");
+  else fail("缺根文件 " + f);
+}
+
+if (errors.length) {
+  console.error("FAIL " + errors.length + " 项:");
+  for (const e of errors) console.error("  - " + e);
+  process.exit(1);
+}
+if (!QUIET) console.log("ALL_PASS dsh-ultramath package structure OK");
