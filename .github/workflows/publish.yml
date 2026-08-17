@@ -1,4 +1,4 @@
-# 打 tag v* 时自动发布到 npm(模板: 需在仓库 Secrets 配置 NPM_TOKEN)
+# 打 tag v* 时发布到 npm(需在仓库 Secrets 配置 NPM_TOKEN;未配置则跳过发布,校验仍运行)
 name: Publish to npm
 
 on:
@@ -6,7 +6,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish:
@@ -19,8 +19,13 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: Validate before publish
-        run: node scripts/validate-package.mjs
+        run: node scripts/validate-package.mjs --pack
       - name: npm publish
+        if: env.NPM_TOKEN != ''
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish skipped (NPM_TOKEN 未配置)
+        if: env.NPM_TOKEN == ''
+        run: echo "::warning::NPM_TOKEN 未配置,跳过 npm 发布。在仓库 Settings > Secrets 添加 NPM_TOKEN 后重跑。"

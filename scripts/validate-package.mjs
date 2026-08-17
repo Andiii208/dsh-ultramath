@@ -1,7 +1,7 @@
 // dsh-ultramath 包结构校验(CI 与本地 pre-publish 共用,零外部依赖)
 // 用法: node scripts/validate-package.mjs [--quiet]
 // 退出码: 0=通过 / 1=失败
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,6 +70,24 @@ else fail("skills/模型库/ 应 >=33 个 md,实际 " + skillFiles.length);
 for (const f of ["SKILL.md", "README.md", "README.zh.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
   if (existsSync(join(ROOT, f))) ok(f + " 存在");
   else fail("缺根文件 " + f);
+}
+
+
+// --pack 模式: 额外执行 npm pack --dry-run 并校验打包内容物(CI 使用,避免内联 JS)
+if (process.argv.includes("--pack")) {
+  try {
+    const out = execSync("npm pack --dry-run --json", { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000, cwd: ROOT, shell: true });
+    const pack = JSON.parse(out.trim());
+    const files = (pack[0] && pack[0].files || []).map((f) => f.path);
+    const skills = files.filter((f) => f.startsWith("skills/"));
+    const presets = files.filter((f) => f.startsWith("presets/"));
+    if (files.length < 45) fail("npm pack 文件数过少: " + files.length);
+    if (skills.length < 33) fail("npm pack 技能 < 33: " + skills.length);
+    if (presets.length < 10) fail("npm pack 预设文件 < 10: " + presets.length);
+    ok("npm pack: " + files.length + " files (" + skills.length + " skills, " + presets.length + " presets)");
+  } catch (e) {
+    fail("npm pack 失败: " + String(e.message || e).slice(0, 200));
+  }
 }
 
 if (errors.length) {
