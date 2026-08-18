@@ -16,5 +16,5 @@ UltraMath 数学建模竞赛多 Agent 求解插件（registry 判定 + bundle �
 
 ## 特性
 
-- **5 个角色预设**：UltraMath·Lead / 数学家 / 工程师 / 作家 / 审稿人，启动时幂等同步到 `~/.dsh/.agent-presets/ultramath-*`。
+- **UltraMath 主控 + 4 角色预设**：主控 `UltraMath`(唯一入口,自包含全流程:读题→框架→推导→编码→验算→论文→审稿)+ 数学家/工程师/作家/审稿人(单阶段手动切入),启动时幂等同步到 `~/.dsh/.agent-presets/`。
 - **33 篇模型库技能**：`skills/模型库/`（28 篇搬运 + 5 篇新增：出版级图表规范 / LaTeX排版与编译 / 凸优化与非线性规划 / 全局敏感性分析 / 启发式优化），作为 references 由根 SKILL.md 按需指向。

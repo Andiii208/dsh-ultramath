@@ -47,15 +47,23 @@ if (patch.indexOf("- insert:") >= 0 && patch.indexOf("id: ultramath") >= 0 && pa
   fail("cordis.patch.yml 缺 insert 行或 id/name 不正确");
 }
 
-// 4. presets 完整性(5 角色 x 2 文件)
-const PRESETS = ["lead", "mathematician", "engineer", "writer", "reviewer"];
-for (const role of PRESETS) {
-  const dir = join(ROOT, "presets", "ultramath-" + role);
+// 4. presets 完整性(1 顶层主控 + 4 角色, 每个 2 文件)
+const WORKERS = ["mathematician", "engineer", "writer", "reviewer"];
+const presetDirs = ["ultramath"].concat(WORKERS.map((r) => "ultramath-" + r));
+for (const name of presetDirs) {
+  const dir = join(ROOT, "presets", name);
   if (existsSync(join(dir, "preset.yml")) && existsSync(join(dir, "agent.cordis.yml"))) {
-    ok("presets/ultramath-" + role + " 完整");
+    ok("presets/" + name + " 完整");
   } else {
-    fail("presets/ultramath-" + role + " 缺 preset.yml 或 agent.cordis.yml");
+    fail("presets/" + name + " 缺 preset.yml 或 agent.cordis.yml");
   }
+}
+// 4b. agent.cordis.yml 结构轻校验(顶层 id 唯一 + persona 行存在)
+for (const name of presetDirs) {
+  const cordis = readFileSync(join(ROOT, "presets", name, "agent.cordis.yml"), "utf8");
+  const ids = [...cordis.matchAll(/^- id: (.+)$/gm)].map((m) => m[1]);
+  if (new Set(ids).size !== ids.length) fail("presets/" + name + "/agent.cordis.yml 顶层 id 重复");
+  if (!/name: '@deepseek-ai\/dsh-persona'/.test(cordis)) fail("presets/" + name + "/agent.cordis.yml 缺 persona 行");
 }
 
 // 5. 技能库完整性(>=33 个 md)

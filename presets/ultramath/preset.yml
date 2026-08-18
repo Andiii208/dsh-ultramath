@@ -1,0 +1,3 @@
+name: UltraMath
+description: 数学建模全自动求解主控——一个预设跑通 读题→框架→推导→编码→验算→论文→审稿 全流程(自包含角色切换,需独立验收时用 subagent 隔离)
+order: 1
