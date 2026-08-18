@@ -1,6 +1,6 @@
 {
   "name": "dsh-ultramath",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "UltraMath 数学建模竞赛多 Agent 求解插件（registry 元数据 + bundle 机制）：把 UltraMath 主控 + 4 角色预设（主控/数学家/工程师/作家/审稿人）幂等同步到 ~/.dsh/.agent-presets/，并随包分发 33 篇模型库技能文档（skills/模型库/）与根 SKILL.md 主入口技能。纯 node 半侧，无浏览器 UI，不改 DSH 核心源码。",
   "type": "module",
   "main": "lib/index.js",
@@ -24,6 +24,7 @@
     "dsh.plugin.json",
     "SKILL.md",
     "README*.md",
+    "CHANGELOG.md",
     "LICENSE",
     "AGENTS.md"
   ],
