@@ -45,6 +45,7 @@
   "scripts": {
     "check": "node scripts/validate-package.mjs --quiet",
     "build": "node scripts/validate-package.mjs --quiet",
-    "prepack": "node scripts/validate-package.mjs --quiet"
+    "prepack": "node scripts/validate-package.mjs --quiet",
+    "test": "node --test scripts/test-lib.mjs"
   }
 }
