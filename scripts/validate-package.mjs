@@ -74,6 +74,46 @@ const skillFiles = existsSync(skillsDir)
 if (skillFiles.length >= 33) ok("skills/模型库/ " + skillFiles.length + " 个 md");
 else fail("skills/模型库/ 应 >=33 个 md,实际 " + skillFiles.length);
 
+// 5b. 技能 frontmatter(name/description)与触发词索引完整性
+const SKILL_INDEX = "触发词索引.md";
+function parseFrontmatter(text) {
+  if (!text.startsWith("---")) return null;
+  const end = text.indexOf("\n---", 3);
+  if (end === -1) return null;
+  const meta = {};
+  for (const line of text.slice(3, end).split("\n")) {
+    const m = /^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/.exec(line.trim());
+    if (m) meta[m[1]] = m[2].trim();
+  }
+  return meta;
+}
+const FM_REQUIRED = ["name", "description"];
+for (const f of skillFiles) {
+  if (f === SKILL_INDEX) continue; // 索引表是路由辅助,不是独立技能,无需 frontmatter
+  const meta = parseFrontmatter(readFileSync(join(skillsDir, f), "utf8"));
+  if (!meta) {
+    fail("skills/模型库/" + f + " 缺 YAML frontmatter(--- 开头)");
+    continue;
+  }
+  for (const key of FM_REQUIRED) {
+    if (!meta[key]) fail("skills/模型库/" + f + " frontmatter 缺 " + key);
+  }
+}
+const indexPath = join(skillsDir, SKILL_INDEX);
+if (existsSync(indexPath)) {
+  const indexText = readFileSync(indexPath, "utf8");
+  const referenced = new Set([...indexText.matchAll(/([^\s|`]+\.md)/g)].map((m) => m[1]));
+  const files = new Set(skillFiles);
+  files.delete(SKILL_INDEX);
+  const unreferenced = [...files].filter((f) => !referenced.has(f));
+  if (unreferenced.length > 0) fail(SKILL_INDEX + " 未收录: " + unreferenced.join(", "));
+  const dead = [...referenced].filter((f) => !files.has(f));
+  if (dead.length > 0) fail(SKILL_INDEX + " 引用不存在的文件: " + dead.join(", "));
+  if (unreferenced.length === 0 && dead.length === 0) ok(SKILL_INDEX + " 覆盖全部 " + files.size + " 篇技能,无死引用");
+} else {
+  fail("skills/模型库/ 缺 " + SKILL_INDEX);
+}
+
 // 6. 必备根文件
 for (const f of ["SKILL.md", "README.md", "README.zh.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
   if (existsSync(join(ROOT, f))) ok(f + " 存在");
