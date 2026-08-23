@@ -32,6 +32,9 @@
       ## 输出
       产出 审稿结果/review-checklist.md：每项 ✅/❌ + 问题列表（按严重程度排序）+ 修复建议。
 
+      ## 交接摘要
+      交接摘要写到 求解/进度.md 对应行（含状态）。
+
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'
   config:

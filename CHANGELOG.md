@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0 (2026-08-23)
+
+- **feat(self-contained)**: 论文模板（`templates/论文/`：`.tex`/`.cls`/`merge_tex.py`，不含 fonts）与确定性审稿脚本（`scripts/check_*.py`、`scripts/review_loop/*`）随包分发；作家/主控 persona 改读随包 `SKILL_ROOT/templates/论文/`。
+- **feat(runtime)**: `syncSkillTrees` 现在把 `templates/` 一并幂等同步到 `~/.dsh/skills/ultramath/templates/`，修复随包模板运行时不可达；新增 2 例测试（21→23）。
+- **feat(fonts)**: `format.cls` 字体降级链（SimSun/SimKai → Noto CJK → Fandol），缺字体不报错；主仓模板与随包副本统一。
+- **feat(progress)**: 全流程进度可视化协议——主控 persona 用 `todo_write` 驱动 6 阶段 + 维护 `求解/进度.md`，收尾渲染 steps/progress；4 角色交接摘要写入进度文件（已回写主仓 `.claude/agents/`）。
+- **fix(compliance)**: 新增 `lib/index.d.ts`、`peerDependencies{cordis}`、补全 `files`（lib/src/templates/scripts），`plugin_check` 从 fail 修复到 0 error（仅余 not-in-hub 警告）。
+- **docs**: `README.zh.md` 真翻译；`AGENTS.md` 修正 kind=bundle 判定与 sync-standalone 发版前置检查。
+- **tooling**: 新增 `scripts/sync-standalone.mjs`（独立仓增量同步，`--check`/`--apply`）。
+
+## 0.4.0 (2026-08-22)
+
+- **fix(skill)**: 修复插件技能不可用问题——`lib/index.js` 现在会把 `SKILL.md` 与 `skills/模型库/` 幂等同步到 `~/.dsh/skills/ultramath/`，DSH 新会话可发现 `ultramath` 技能并读取模型库。
+- **fix(skill)**: 重写根 `SKILL.md`，补齐 YAML frontmatter（`name` / `description`）与完整主入口内容（入口路由、5 角色分工、Phase 0-4、模型库索引、关键约束、交付清单）。
+- **feat(validation)**: `validate-package.mjs` 增加根 `SKILL.md` frontmatter/必要章节校验，杜绝坏技能文件通过 CI。
+- **feat(test)**: `test-lib.mjs` 新增 `validateSkillMarkdown` 与 `syncSkillTrees` 测试，覆盖首次同步/幂等/清理/恢复/retire/非法 SKILL.md。
+- **feat(runtime)**: 插件公告 `systemPrompt` 现在包含同步后的模型库绝对路径。
+- **fix(ci)**: `publish.yml` 校验前增加 `npm ci`，修复 `validate-package.mjs` import `schemastery` 时依赖未安装导致的发布失败。
+- **chore**: 同步 0.3.0 基线（技能 frontmatter/触发词索引校验、`npm test`、README 重写、CHANGELOG）。
+
 ## 0.3.0 (2026-08-18)
 
 - **test**: 新增 lib 单测（`scripts/test-lib.mjs`，node:test，12 例：agent.cordis 校验 / 幂等同步 / 多余文件清理 / retire / DSH_HOME 解析），新增 `npm test` 脚本与 `package-lock.json`。

@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      - name: Install dependencies
+        run: npm ci
       - name: Validate before publish
         run: node scripts/validate-package.mjs --pack
       - name: npm publish

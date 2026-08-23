@@ -5,6 +5,7 @@ import { execFileSync, execSync } from "node:child_process";
 import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateSkillMarkdown } from "../lib/index.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const QUIET = process.argv.includes("--quiet");
@@ -20,6 +21,7 @@ for (const f of ["package.json", "dsh.plugin.json"]) {
       if (j.main !== "lib/index.js") fail("package.json main 应为 lib/index.js");
       if (!j.dsh || !j.dsh.bundle || !j.dsh.bundle.patch) fail("package.json 缺 dsh.bundle.patch");
       if (!j.publishConfig || j.publishConfig.access !== "public") fail("package.json 缺 publishConfig.access=public");
+      if (!j.scripts || j.scripts.test !== "node --test scripts/test-lib.mjs") fail("package.json 缺 npm test 脚本");
     } else {
       if (j.id !== "dsh-ultramath") fail("dsh.plugin.json id 应为 dsh-ultramath");
       if (!Array.isArray(j.contributes && j.contributes.skills) || !j.contributes.skills.includes("ultramath"))
@@ -114,11 +116,26 @@ if (existsSync(indexPath)) {
   fail("skills/模型库/ 缺 " + SKILL_INDEX);
 }
 
+// 5c. 根 SKILL.md 主入口校验(frontmatter + 必要章节)
+const rootSkill = readFileSync(join(ROOT, "SKILL.md"), "utf8");
+const skillProblems = validateSkillMarkdown(rootSkill);
+if (skillProblems.length > 0) {
+  for (const p of skillProblems) fail("SKILL.md: " + p);
+} else {
+  ok("SKILL.md frontmatter/章节校验通过");
+}
+
 // 6. 必备根文件
-for (const f of ["SKILL.md", "README.md", "README.zh.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
+for (const f of ["SKILL.md", "README.md", "README.zh.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
   if (existsSync(join(ROOT, f))) ok(f + " 存在");
   else fail("缺根文件 " + f);
 }
+
+// 6b. 自包含资产完整性(论文模板随包,不含 fonts;审稿脚本随包)
+if (existsSync(join(ROOT, "templates", "论文", "论文.tex"))) ok("templates/论文/论文.tex 存在(随包模板)");
+else fail("templates/论文/论文.tex 缺失(自包含模板未随包)");
+if (existsSync(join(ROOT, "scripts", "review_loop", "engine.py"))) ok("scripts/review_loop/engine.py 存在(审稿脚本随包)");
+else fail("scripts/review_loop/engine.py 缺失(审稿脚本未随包)");
 
 
 // --pack 模式: 额外执行 npm pack --dry-run 并校验打包内容物(CI 使用,避免内联 JS)

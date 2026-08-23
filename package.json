@@ -1,9 +1,10 @@
 {
   "name": "dsh-ultramath",
-  "version": "0.3.0",
-  "description": "UltraMath 数学建模竞赛多 Agent 求解插件（registry 元数据 + bundle 机制）：把 UltraMath 主控 + 4 角色预设（主控/数学家/工程师/作家/审稿人）幂等同步到 ~/.dsh/.agent-presets/，并随包分发 33 篇模型库技能文档（skills/模型库/）与根 SKILL.md 主入口技能。纯 node 半侧，无浏览器 UI，不改 DSH 核心源码。",
+  "version": "0.5.0",
+  "description": "UltraMath 数学建模竞赛多 Agent 求解插件（registry 元数据 + bundle 机制）：把 UltraMath 主控 + 4 角色预设幂等同步到 ~/.dsh/.agent-presets/，并把 SKILL.md、33 篇模型库技能、论文模板（templates/）与审稿脚本（scripts/）同步到 ~/.dsh/skills/ultramath/。纯 node 半侧，无浏览器 UI，不改 DSH 核心源码。",
   "type": "module",
   "main": "lib/index.js",
+  "types": "lib/index.d.ts",
   "license": "MIT",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
@@ -16,8 +17,14 @@
   "dependencies": {
     "schemastery": "^3.18.0"
   },
+  "peerDependencies": {
+    "cordis": "*"
+  },
   "files": [
+    "lib",
     "lib/**",
+    "lib/index.d.ts",
+    "src",
     "skills/**",
     "presets/**",
     "cordis.patch.yml",
@@ -26,7 +33,10 @@
     "README*.md",
     "CHANGELOG.md",
     "LICENSE",
-    "AGENTS.md"
+    "AGENTS.md",
+    "templates/**",
+    "scripts/check_*.py",
+    "scripts/review_loop/**"
   ],
   "publishConfig": {
     "access": "public"

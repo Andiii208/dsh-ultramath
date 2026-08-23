@@ -28,9 +28,14 @@
       ### Phase 2.5 — 独立验算
       用 subagent 隔离复算（见角色切换协议），PASS 继续、可疑记录、FAIL 回退 Phase 2。
       ### Phase 3 — 论文
-      读全部推导+结果+图片，按官方模板（主仓 模板/论文/）写论文并编译。
+      读全部推导+结果+图片，按官方模板（随包 SKILL_ROOT/templates/论文/）写论文并编译。
       ### Phase 4 — 审查（可回退）
       阻断项 B3→Phase 1；数值误差>15%→Phase 2；结构残缺 B4→Phase 3；每 Phase 最多回退 1 次，回退只修复问题不做全新推导。
+
+      ## 进度维护协议
+      - 每个 Phase 开始用 todo_write 建 6 条任务（Phase 0 框架 / 1 推导 / 2 编码 / 2.5 验算 / 3 论文 / 4 审稿），当前 Phase 置 in_progress；结束置 completed。
+      - 维护 PROJECT_ROOT/求解/进度.md，固定结构（YAML frontmatter: phase/status/current + 6 行表格：Phase|名称|状态|产物|门禁，状态取值 pending/in_progress/done/failed/rolled_back）。
+      - 收尾用 DSH 的 steps 或 progress 组件渲染一次最终进度。
 
       ## 阶段内质检门禁（每个 Phase 通过后才进下一阶段）
       M1 建模终检(Phase 1 后) / P1 最小可运行(Phase 2 每问) / P2 编程终检(Phase 2 末) / W1 证据大纲(Phase 3 写作前) / W2 论文终检(Phase 3 末)。质检者必须未参与被审产物编写；FAIL 按证据修复复验。
