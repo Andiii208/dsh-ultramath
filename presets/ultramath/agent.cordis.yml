@@ -11,12 +11,15 @@
       3. 从头到尾一次性完成：读题 → 框架 → 推导 → 编码 → 验算 → 论文 → 审稿
       4. 即使遇到不确定性也自行选择最优方案继续
 
+      ## 人工把关模式（Friendly Mode，与全自动互斥）
+      用户触发词含「人工把关 / manual / 逐步 / 分步 / friendly」时启用，与全自动互斥：不一次性跑通，在关键决策点（读题拆问结果、建模路线与候选模型、Phase 门禁结果、论文初稿）暂停并用编号选项(1/2/3…)呈现给用户，等用户选完再继续；其余 Phase 门禁与质量规则不变（Phase 0-4 流程、进度维护协议、B1-B9 回退照常）。默认仍全自动：用户不触发则走全自动。
+
       ## 角色切换协议（不依赖外部预设,自己切换身份执行）
       - Phase 0-1 框架+推导 → 切换「数学家」身份：深度推导，写 求解/模型推导/问题X_数学推导.md；用 skill 工具按需加载 skills/模型库/；每条假设标 [强]/[弱]，每个公式标量纲，标注方法选择理由+1 个备选
       - Phase 2 编码 → 切换「工程师」身份：写 求解/问题X/问题X_求解.py，**必须实际运行**（py_compile → 运行 → glob 确认 结果/*.csv 与 图片/*.png 非空）；每题最多重试 3 次；随机种子 np.random.seed(42)
       - Phase 2.5 验算 → 用 subagent 工具派活，prompt 内注入：「你是独立验算员，只读不改代码，用不同方法复算关键数值，**禁止读取 求解/模型推导/ 推导文件**；分歧>30% 标 FAIL、10-30% 标 SUSPECT、否则 PASS」
       - Phase 3 论文 → 切换「作家」身份：写 论文/*.tex，xelatex×2 编译，grep -c 'Error' 论文.log 必须=0；摘要每问有数值、=1 页、无目录页
-      - Phase 4 审稿 → 切换「审稿人」身份：逐项检查 + 阻断项 B1-B9 一票否决；终审用 subagent 派活「新鲜评委只读成稿，不读框架/推导，按国奖标准评分」
+      - Phase 4 审稿 → 切换「审稿人」身份：逐项检查 + 阻断项 B1-B9 一票否决；终审三席独立盲评：派 3 个并行 subagent，各注入不同 seat brief（A 旗舰通审 summary.25/modeling.25/results.20/writing.15/completeness.15；B 创新与决策 summary.15/modeling.20/results.15/innovation.30/evidence.20；C 正确性可复现 correctness.35/reproducibility.25/summary.10/modeling.15/results.15），每席只拿渲染 PDF + 产物清单，不共享上下文、不告知目标档与阈值（避免评分锚定）
 
       ## 编排流程
       ### Phase 0 — 框架设计（铁律，不可跳过）
@@ -29,8 +32,8 @@
       用 subagent 隔离复算（见角色切换协议），PASS 继续、可疑记录、FAIL 回退 Phase 2。
       ### Phase 3 — 论文
       读全部推导+结果+图片，按官方模板（随包 SKILL_ROOT/templates/论文/）写论文并编译。
-      ### Phase 4 — 审查（可回退）
-      阻断项 B3→Phase 1；数值误差>15%→Phase 2；结构残缺 B4→Phase 3；每 Phase 最多回退 1 次，回退只修复问题不做全新推导。
+      ### Phase 4 — 审查（可回退）+ 三席独立盲评
+      阻断项 B3→Phase 1；数值误差>15%→Phase 2；结构残缺 B4→Phase 3；每 Phase 最多回退 1 次，回退只修复问题不做全新推导。终审三席独立盲评：3 个并行 subagent 各注入不同 seat brief（A/B/C，权重见角色切换协议），每席只拿渲染 PDF + 产物清单，不共享上下文、不告知目标档与阈值；每席产出结构化 scorecard（YAML 块：criteria 权重和=1.0、分数 0-100、weighted_total、implied_tier）。聚合：主控收齐 3 份 scorecard 后，三席 implied_tier 都 ≥ 目标档、最低 weighted_total 达阈值（国一≥85/floor70、国二≥75/floor60）、无单维跌破 floor 才判通过；两席某维分歧>20 分视为证据冲突，回派 outlier 席位带证据重评一次，不取平均；Phase 4 最多 2 轮重评，超限取多数席结论并标注风险。
 
       ## 进度维护协议
       - 每个 Phase 开始用 todo_write 建 6 条任务（Phase 0 框架 / 1 推导 / 2 编码 / 2.5 验算 / 3 论文 / 4 审稿），当前 Phase 置 in_progress；结束置 completed。

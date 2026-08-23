@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (2026-08-23)
+
+- **feat(abstract)**: `摘要写作增强.md` 补实 93 篇国赛优秀摘要语料方法论精华（九条原则 + 三段式骨架 + 两阶段闭环「起草→二次验证」+ 评审 30 秒阅读路径 + 高频误区 + 硬性自检），3.8KB → 8.0KB。
+- **feat(review)**: 审稿人新增结构化 scorecard（YAML，权重+0-100 分）+ 阈值表（国一≥85/floor70、国二≥75/floor60）+ 严重度阶梯（blocker/high/medium/low 映射 B1-B9）+ 学术诚信 7 类门控。
+- **feat(judge)**: 主控 Phase 4 终审升级为三席独立盲评（A 旗舰通审/B 创新与决策/C 正确性可复现，防评分锚定，分歧>20 分证据仲裁，最多 2 轮重评）。
+- **feat(manual)**: 主控新增 Friendly Mode 人工把关（触发词启用，关键决策点编号选项，与全自动互斥）。
+- **feat(freeze)**: 工程师新增「数字冻结 + 传播检测」——`冻结数字.json` 让论文每个数字可追溯到 CSV/脚本输出，改代码后 grep 检测 stale 引用，接线已随包 `check_*.py`。
+
 ## 0.5.0 (2026-08-23)
 
 - **feat(self-contained)**: 论文模板（`templates/论文/`：`.tex`/`.cls`/`merge_tex.py`，不含 fonts）与确定性审稿脚本（`scripts/check_*.py`、`scripts/review_loop/*`）随包分发；作家/主控 persona 改读随包 `SKILL_ROOT/templates/论文/`。
