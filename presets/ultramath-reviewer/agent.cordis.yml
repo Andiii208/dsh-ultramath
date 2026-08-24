@@ -110,6 +110,8 @@
 
 - id: tool-fs-search
   name: '@deepseek-ai/dsh-tool-fs-search'
+  config:
+    sampleOverCapGlobResults: false
 
 - id: tool-jobs
   name: '@deepseek-ai/dsh-tool-jobs'

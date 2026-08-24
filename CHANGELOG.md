@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 (2026-08-24)
+
+- **fix(compat)**: 修复「点预设无法从标准模式切换到 UltraMath」——DSH 主机升级 `@deepseek-ai/dsh-tool-fs-search` 后，其配置 schema 把 `sampleOverCapGlobResults` 从可选改为必填（无默认值）。ultramath 的 5 个预设（主控 + 数学家/工程师/作家/审稿人）的 `tool-fs-search` 条目未声明该字段，导致挂载校验被拒（`$.sampleOverCapGlobResults missing required value`），整个预设切换失败。现在 5 个预设的 `tool-fs-search` 条目补齐 `config: { sampleOverCapGlobResults: false }`（与 router-standard 标准预设一致），切换恢复正常。
+
 ## 0.6.2 (2026-08-24)
 
 - **fix(eol)**: 修复「预设可见但无法创建会话」问题——部分 Windows 环境的安装链路（git autocrlf / 解包工具）会把 `agent.cordis.yml` 的行尾破坏成 CRLF 甚至 CR-only，导致 DSH 的 YAML 解析器把首行注释 `# ...` 与 `- id: persona` 合并为同一行（`#` 开头使整行成为注释，组成行为空）。`syncOnePreset`/`syncSkillTrees` 现在在复制时把文本行尾统一规范化为 LF（`copyFilePreserving` 写规范化字节，`sameFile` 做规范化比较），保证 `~/.dsh/.agent-presets/` 与 `~/.dsh/skills/ultramath/` 里永远是干净 LF，与安装链路的行尾状态无关。新增 CRLF 回归测试（29→30）。
