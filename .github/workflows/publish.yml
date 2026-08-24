@@ -22,12 +22,27 @@ jobs:
         run: npm ci
       - name: Validate before publish
         run: node scripts/validate-package.mjs --pack
+      - name: Check version already published
+        id: check
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: npm publish
-        if: env.NPM_TOKEN != ''
+        if: env.NPM_TOKEN != '' && steps.check.outputs.exists == 'false'
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Version already published, skipping
+        if: env.NPM_TOKEN != '' && steps.check.outputs.exists == 'true'
+        run: echo "::warning::${{ steps.check.outputs.name }}@${{ steps.check.outputs.version }} 已存在于 npm,跳过发布"
       - name: Publish skipped (NPM_TOKEN 未配置)
         if: env.NPM_TOKEN == ''
         run: echo "::warning::NPM_TOKEN 未配置,跳过 npm 发布。在仓库 Settings > Secrets 添加 NPM_TOKEN 后重跑。"
