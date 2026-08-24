@@ -1,6 +1,6 @@
 {
   "id": "dsh-ultramath",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "main": "lib/index.js",
   "description": "UltraMath 数学建模竞赛多 Agent 求解插件: 5 角色预设 + 33 篇模型库技能 + 论文模板/审稿脚本随包 + 根 SKILL.md 主入口技能，安装时同步到 ~/.dsh/.agent-presets 与 ~/.dsh/skills/ultramath。",
   "engines": {

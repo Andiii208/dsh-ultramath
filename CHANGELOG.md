@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (2026-08-24)
+
+- **fix(eol)**: 修复「预设可见但无法创建会话」问题——部分 Windows 环境的安装链路（git autocrlf / 解包工具）会把 `agent.cordis.yml` 的行尾破坏成 CRLF 甚至 CR-only，导致 DSH 的 YAML 解析器把首行注释 `# ...` 与 `- id: persona` 合并为同一行（`#` 开头使整行成为注释，组成行为空）。`syncOnePreset`/`syncSkillTrees` 现在在复制时把文本行尾统一规范化为 LF（`copyFilePreserving` 写规范化字节，`sameFile` 做规范化比较），保证 `~/.dsh/.agent-presets/` 与 `~/.dsh/skills/ultramath/` 里永远是干净 LF，与安装链路的行尾状态无关。新增 CRLF 回归测试（29→30）。
+
 ## 0.6.1 (2026-08-24)
 
 - **fix(crash)**: 修复 GitHub Issue #1 —— Windows 非 ASCII 路径下 `cpSync` 递归复制中文目录名硬崩溃整个 DSH 主机（0xC0000409）、`rmSync` 静默失效。`lib/index.js` 全部改为逐文件 `copyTree`/`removeTree`/`unlinkFile`（保留 mtime，幂等语义不变）；新增 6 例中文路径回归测试（23→29）。

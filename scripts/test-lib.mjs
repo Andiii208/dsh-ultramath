@@ -70,6 +70,18 @@ function makeChineseSourceTree(root, ids) {
   return root;
 }
 
+/** 构造 agent.cordis.yml 用 CRLF 行尾的源树（v0.6.2 回归：行尾破坏导致注释吞掉 - id 行）。 */
+function makeCrlfSourceTree(root, ids) {
+  mkdirSync(root, { recursive: true });
+  for (const id of ids) {
+    const dir = join(root, id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "preset.yml"), "# " + id + "\r\n");
+    writeFileSync(join(dir, "agent.cordis.yml"), VALID_CORDIS.replace(/\n/g, "\r\n"));
+  }
+  return root;
+}
+
 /** 在技能源树中补充随包 scripts/（审稿脚本,含中文注释）。 */
 function addScripts(source) {
   const dir = join(source, "scripts");
@@ -231,6 +243,23 @@ describe("syncPresetTrees", () => {
     const result = syncPresetTrees(source, target, ["ultramath-旧名"]);
     assert.deepEqual(result.retired, ["ultramath-旧名"]);
     assert.ok(!existsSync(stale), "中文名退役目录应被删除");
+  });
+
+  test("CRLF 源同步后目标为干净 LF 且幂等 [v0.6.2 行尾回归]", () => {
+    const root = tmpWorkspace();
+    const source = makeCrlfSourceTree(join(root, "src"), ["ultramath"]);
+    const target = join(root, "dst");
+    const first = syncPresetTrees(source, target);
+    assert.deepEqual(first.synced, ["ultramath"]);
+    assert.deepEqual(first.failed, []);
+    const agent = join(target, "ultramath", "agent.cordis.yml");
+    const targetRaw = readFileSync(agent, "utf8");
+    assert.ok(!targetRaw.includes("\r"), "目标 agent.cordis.yml 不应含 CR，行尾应规范化为 LF");
+    assert.equal(targetRaw, VALID_CORDIS, "目标应规范化为 LF 且内容与源一致（- id 独立成行，不被注释吞掉）");
+    // 幂等：第二次同步应 current（规范化比较，源 CRLF vs 目标 LF 视为一致）
+    const second = syncPresetTrees(source, target);
+    assert.deepEqual(second.current, ["ultramath"]);
+    assert.deepEqual(second.synced, []);
   });
 });
 
