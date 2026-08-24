@@ -7,6 +7,7 @@
 - 领域资产的**唯一权威源**是作者的 UltraMath 私密工作区（不对外公开）；插件包内的 `skills/模型库/`、`presets/*/agent.cordis.yml`、`templates/论文/` 均为其发布镜像。
 - 对外发布时，插件包内所有领域资产必须**字节级一致、自包含可运行**：模型库 33 篇、5 个预设、论文模板与审稿脚本全部随包分发。
 - 修改领域资产：先改内部工作区权威源，再同步进插件包；禁止在插件包内直接改模型库正文或角色指令（会破坏单一权威源）。
+- **运行期装载路径（关键）**：本机运行中的 DSH 经 `~/.dsh/profiles/<profile>/node_modules/dsh-ultramath` 的 Junction 装载**内部工作区**（而非本公开仓库）。因此**运行期 bug（预设切换失败、技能不可见等）必须同时改三处**：①内部工作区（Junction 目标，DSH 实际加载）②本公开仓库 ③磁盘同步目标 `~/.dsh/.agent-presets/`；只改本仓库或磁盘，DSH 重启后会从内部工作区的旧文件覆盖回磁盘，修复被冲掉（v0.6.3 的 `sampleOverCapGlobResults` 必填字段修复即踩此坑）。结构性配置修复（非模型库正文/角色指令，如 DSH 主机 schema 升级导致的必填字段补齐）同样遵循三处同步；定位 Junction 目标可用 `dev_plugin_status` 或读 `<profile>/node_modules/dsh-ultramath` 的链接目标。
 - 论文模板（`templates/论文/` 的 `.tex/.cls` 与 `merge_tex.py`，不含 fonts）与确定性审稿脚本（`scripts/check_*.py`、`scripts/review_loop/*`）自 v0.5.0 起随包分发；fonts 与 `figure_style.py` 不进包，由内部工作区维护（插件运行时字体走降级链，无需 fonts）。
 
 ## 形态与合规
