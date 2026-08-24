@@ -181,21 +181,17 @@ def check_py_source(figure_name, solve_dir, rel_path=None):
     details['matched_py'] = matched_sources[0] if matched_sources else None
     details['matched_sources'] = matched_sources
 
-    # +1.0: 使用了 figure_style
-    if 'figure_style' in all_code:
-        details['uses_figure_style'] = True
-        score += 1.0
-    else:
-        details['uses_figure_style'] = False
-        issues.append('未导入 figure_style 模块')
+    # figure_style 模块不进随包（AGENTS.md 约定），仅作信息记录，不参与计分，
+    # 避免对无法使用的模块做系统性误判（v0.6.1 修复）。
+    details['uses_figure_style'] = 'figure_style' in all_code
 
-    # +0.5: 使用了 save_figure 规范保存（而非 plt.savefig 裸调用）
+    # +0.5: 使用了 save_figure/save_fig 规范保存（而非 plt.savefig 裸调用）
     if re.search(r'save_figure|save_fig', all_code):
         details['uses_save_figure'] = True
         score += 0.5
     else:
         details['uses_save_figure'] = False
-        issues.append('未使用 figure_style.save_figure() 保存图表')
+        issues.append('未使用 save_figure() 规范保存图表')
 
     # +0.5: 有轴标签
     if re.search(r'set_[xy]label', all_code):

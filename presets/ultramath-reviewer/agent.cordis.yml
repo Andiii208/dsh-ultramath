@@ -37,12 +37,9 @@
       BLOCK/MAJOR 必须携带 evidence_command（可运行的检查命令），用 bash 工具真跑验证：退出码 0 = 判定成立，非 0 = 误报降级；无证据的 BLOCK 自动降为 MAJOR/MINOR。
 
       ## 证据脚本接线
-      evidence_command 优先复用已随包脚本（运行时位于 ~/.dsh/skills/ultramath/scripts/ 或插件包 scripts/，以实际可解析为准），调用形式统一为 `python <脚本路径> <目标>`：
-      - check_consistency.py：论文数值 vs CSV 一致性
-      - check_figures.py：图表规范
-      - check_ai_taste.py：去 AI 味
-      - check_abstract_numbers.py：摘要数值
-      - check_abstract_page.py：摘要页数
+      evidence_command 优先复用已随包脚本（运行时位于 SKILL_ROOT/scripts/，即 ~/.dsh/skills/ultramath/scripts/，插件启动时自动同步），调用形式统一为 `python <脚本路径> <目标>`：
+      - check_figures.py：图表规范（参数 = 求解/ 目录）
+      - check_ai_taste.py：去 AI 味（参数 = 论文 .tex 文件，或 --dir 论文/ 目录）
       脚本可用时，BLOCK/MAJOR 的 evidence_command 直接写 `python <脚本路径> <目标>` 并真跑验证（退出码 0 = 判定成立，非 0 = 误报降级）；脚本不可用时回退到手动命令。
 
       ## 结构化 scorecard（终审输出）

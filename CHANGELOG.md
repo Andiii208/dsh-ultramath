@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 (2026-08-24)
+
+- **fix(crash)**: 修复 GitHub Issue #1 —— Windows 非 ASCII 路径下 `cpSync` 递归复制中文目录名硬崩溃整个 DSH 主机（0xC0000409）、`rmSync` 静默失效。`lib/index.js` 全部改为逐文件 `copyTree`/`removeTree`/`unlinkFile`（保留 mtime，幂等语义不变）；新增 6 例中文路径回归测试（23→29）。
+- **fix(scripts)**: 审稿人 persona 证据脚本清单与随包内容对齐——只保留真实存在的 `check_figures.py`/`check_ai_taste.py`，删除对不存在的 `check_consistency.py`/`check_abstract_numbers.py`/`check_abstract_page.py` 的引用；`syncSkillTrees` 现在把 `scripts/`（check_*.py + review_loop/）一并幂等同步到 `~/.dsh/skills/ultramath/scripts/`，使 persona 的 `SKILL_ROOT/scripts/` 引用运行时可解析。
+- **fix(validation)**: `validate-package.mjs` 新增审稿脚本引用一致性校验（presets/README 引用的每个 check_*.py 必须真实存在 + check_figures/check_ai_taste 必备），杜绝再次漂移。
+- **fix(deps)**: `peerDependencies` 由 `cordis` 改为 `@deepseek-ai/cordis@^4.0.1`（与官方插件一致），消除 npm/pnpm 安装时拉入无关 `cordis@4.0.0-rc.8` 的问题。
+- **fix(review_loop)**: `verify_all.py` 检查脚本路径由内部工作区的 `审稿/` 改为随包 `scripts/`（与 DSH 插件布局一致）；SKILL.md/README 中 review_loop 措辞降权为「审稿收敛」。
+- **fix(writer)**: 摘要页数验证由不存在的 `grep 'abstract:end' 论文.aux` 改为 `pdfinfo 论文.pdf` 实际页数核对。
+- **fix(figures)**: `check_figures.py` 的 figure_style 检查降级为信息记录（该模块按约定不进包），不再对无法使用的模块扣分/误报。
+- **fix(retire)**: `apply()` 接线 retire 列表（当前为空，改名/移除资产时填表即生效）。
+- **docs**: 删除与 README.md 字节相同的 README.zh.md（v0.5.0 changelog 的「真翻译」声明与实际不符，README.md 本身即为中文）；README 同步修正脚本清单与同步范围描述。
+
 ## 0.6.0 (2026-08-23)
 
 - **feat(abstract)**: `摘要写作增强.md` 补实 93 篇国赛优秀摘要语料方法论精华（九条原则 + 三段式骨架 + 两阶段闭环「起草→二次验证」+ 评审 30 秒阅读路径 + 高频误区 + 硬性自检），3.8KB → 8.0KB。

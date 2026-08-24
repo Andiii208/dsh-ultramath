@@ -125,8 +125,36 @@ if (skillProblems.length > 0) {
   ok("SKILL.md frontmatter/章节校验通过");
 }
 
+// 5d. 审稿脚本引用一致性：presets/README 引用的每个 check_*.py 必须真实存在
+// (修复 v0.6.0 审稿人 persona 引用 3 个不存在脚本的问题;防再次漂移)
+const SCRIPT_REF_RE = /check_[\w-]+\.py/g;
+const scriptRefs = new Set();
+for (const name of presetDirs) {
+  const cordis = readFileSync(join(ROOT, "presets", name, "agent.cordis.yml"), "utf8");
+  for (const m of cordis.matchAll(SCRIPT_REF_RE)) scriptRefs.add(m[0]);
+}
+for (const f of ["README.md"]) {
+  const text = readFileSync(join(ROOT, f), "utf8");
+  for (const m of text.matchAll(SCRIPT_REF_RE)) scriptRefs.add(m[0]);
+}
+const scriptsDir = join(ROOT, "scripts");
+for (const scriptName of scriptRefs) {
+  if (!existsSync(join(scriptsDir, scriptName))) {
+    fail("审稿脚本被引用但不存在: " + scriptName);
+  }
+}
+// 随包审稿脚本必备集（evidence_command 默认接线）
+for (const required of ["check_figures.py", "check_ai_taste.py"]) {
+  if (!existsSync(join(scriptsDir, required))) {
+    fail("scripts/" + required + " 缺失(审稿证据脚本随包必备)");
+  }
+}
+if (scriptRefs.size > 0 && [...scriptRefs].every((s) => existsSync(join(scriptsDir, s)))) {
+  ok("审稿脚本引用一致性: " + scriptRefs.size + " 个引用全部存在");
+}
+
 // 6. 必备根文件
-for (const f of ["SKILL.md", "README.md", "README.zh.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
+for (const f of ["SKILL.md", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "cordis.patch.yml"]) {
   if (existsSync(join(ROOT, f))) ok(f + " 存在");
   else fail("缺根文件 " + f);
 }

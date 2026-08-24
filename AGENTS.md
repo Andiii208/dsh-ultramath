@@ -14,7 +14,7 @@
 - 双形态共存：`dsh.plugin.json`（registry 元数据；plugin_check 实测判定 kind=bundle，即 registry 元数据仅作 hub 目录收录、运行时装载走 `cordis.patch.yml` 的 bundle 机制）+ `package.json` 的 `main` + `dsh.bundle.patch` → `cordis.patch.yml` 的 `- insert:` 行（id=ultramath，避开官方核心 row）作为运行时装载机制（node 半侧经此路径把 presets 幂等同步到 ~/.dsh/.agent-presets/）。
 - registry 元数据辅助：`dsh.plugin.json` 声明 `contributes.skills=["ultramath"]`，供 hub 目录收录与 plugin_check 校验。
 - presets 同步只写 `~/.dsh/.agent-presets/{ultramath, ultramath-*}` 自有目录，幂等（字节相同跳过），并校验 `agent.cordis.yml` 结构（缺 name / name 前缀非法 / 重复 id 视为失败）。
-- skills 同步只写 `~/.dsh/skills/ultramath/`（根 `SKILL.md` + `模型库/`），幂等并校验 SKILL.md frontmatter/必要章节；`~/.dsh/skills` 是 DSH skill-filesystem 的用户根，不要依赖 npm 包内 `skills/` 被自动扫描。
+- skills 同步只写 `~/.dsh/skills/ultramath/`（根 `SKILL.md` + `模型库/` + `templates/` + `scripts/` 随包审稿脚本，v0.6.1 起含 scripts/），幂等并校验 SKILL.md frontmatter/必要章节；`~/.dsh/skills` 是 DSH skill-filesystem 的用户根，不要依赖 npm 包内 `skills/` 被自动扫描。
 - 不改 DSH 核心源码。
 
 ## 开发检查
@@ -28,5 +28,6 @@
 
 - 中文文件名与注释保持（与内部工作区一致）。
 - `lib/index.js` 为纯 ESM，运行期依赖仅 schemastery（Config schema）。
-- skills 由 `lib/index.js` 在 apply 时幂等同步到 `~/.dsh/skills/ultramath/`（根 `SKILL.md` + `模型库/`，v0.4.0 已实现；templates/ 由 v0.5.0 起一并同步），DSH 的 `dsh-skill-filesystem` 会从 `~/.dsh/skills` 发现；不要依赖 npm 包内 `skills/` 被自动扫描。
+- skills 由 `lib/index.js` 在 apply 时幂等同步到 `~/.dsh/skills/ultramath/`（根 `SKILL.md` + `模型库/`，v0.4.0 已实现；templates/ 由 v0.5.0 起一并同步；scripts/ 随包审稿脚本由 v0.6.1 起一并同步），DSH 的 `dsh-skill-filesystem` 会从 `~/.dsh/skills` 发现；不要依赖 npm 包内 `skills/` 被自动扫描。
+- Windows 兼容：`lib/index.js` 的文件拷贝/删除一律用逐文件实现（`copyTree`/`removeTree`/`unlinkFile`），禁止用 `cpSync(recursive)`/`rmSync(recursive)` 处理含中文路径的目录（GitHub Issue #1：部分 Windows 环境下会硬崩溃进程）。
 - 5 个新增技能（出版级图表规范 / LaTeX排版与编译 / 凸优化与非线性规划 / 全局敏感性分析 / 启发式优化）为 t2 调研新增，同样以内部工作区模型库为回写目标。

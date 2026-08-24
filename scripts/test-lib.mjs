@@ -55,6 +55,34 @@ function makeSourceTree(root, ids) {
   return root;
 }
 
+/** 构造含中文目录名的源树（Issue #1 回归：cpSync/rmSync 中文路径崩溃）。 */
+function makeChineseSourceTree(root, ids) {
+  mkdirSync(root, { recursive: true });
+  for (const id of ids) {
+    const dir = join(root, id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "preset.yml"), "# " + id + "\n");
+    writeFileSync(join(dir, "agent.cordis.yml"), VALID_CORDIS);
+    const subDir = join(dir, "子目录");
+    mkdirSync(subDir, { recursive: true });
+    writeFileSync(join(subDir, "数据.txt"), "数据内容\n");
+  }
+  return root;
+}
+
+/** 在技能源树中补充随包 scripts/（审稿脚本,含中文注释）。 */
+function addScripts(source) {
+  const dir = join(source, "scripts");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "check_figures.py"), "# -*- coding: utf-8 -*-\n# 图表检查(中文注释)\nprint('ok')\n");
+  writeFileSync(join(dir, "check_ai_taste.py"), "# -*- coding: utf-8 -*-\n# AI 味检查\nprint('ok')\n");
+  mkdirSync(join(dir, "review_loop"), { recursive: true });
+  writeFileSync(join(dir, "review_loop", "engine.py"), "# -*- coding: utf-8 -*-\n# 审稿循环\nprint('ok')\n");
+  writeFileSync(join(dir, "calibrate.py"), "# 开发期脚本,不应入技能树\n");
+  writeFileSync(join(dir, "validate-package.mjs"), "// 开发期脚本,不应入技能树\n");
+  return source;
+}
+
 /** 在临时根下构造插件包技能源树,返回 sourceRoot。 */
 function makeSkillSource(root) {
   mkdirSync(root, { recursive: true });
@@ -164,6 +192,45 @@ describe("syncPresetTrees", () => {
     const result = syncPresetTrees(source, target, ["ultramath-old"]);
     assert.deepEqual(result.retired, ["ultramath-old"]);
     assert.ok(!existsSync(stale), "退役目录应被删除");
+  });
+
+  test("中文目录名首次同步 synced,二次 current(幂等) [Issue #1 回归]", () => {
+    const root = tmpWorkspace();
+    const source = makeChineseSourceTree(join(root, "src"), ["ultramath"]);
+    const target = join(root, "dst");
+    const first = syncPresetTrees(source, target);
+    assert.deepEqual(first.synced, ["ultramath"]);
+    assert.deepEqual(first.failed, []);
+    assert.ok(existsSync(join(target, "ultramath", "子目录", "数据.txt")), "中文子目录应被复制");
+    assert.equal(readFileSync(join(target, "ultramath", "子目录", "数据.txt"), "utf8"), "数据内容\n");
+    const second = syncPresetTrees(source, target);
+    assert.deepEqual(second.current, ["ultramath"]);
+    assert.deepEqual(second.synced, []);
+  });
+
+  test("中文目录目标多余文件被清理", () => {
+    const root = tmpWorkspace();
+    const source = makeChineseSourceTree(join(root, "src"), ["ultramath"]);
+    const target = join(root, "dst");
+    syncPresetTrees(source, target);
+    const stray = join(target, "ultramath", "子目录", "残留.tmp");
+    writeFileSync(stray, "junk");
+    const resync = syncPresetTrees(source, target);
+    assert.deepEqual(resync.synced, ["ultramath"]);
+    assert.ok(!existsSync(stray), "中文目录下多余文件应被清理");
+  });
+
+  test("中文目录改名后旧目录被 retire 删除", () => {
+    const root = tmpWorkspace();
+    const source = makeChineseSourceTree(join(root, "src"), ["ultramath"]);
+    const target = join(root, "dst");
+    syncPresetTrees(source, target);
+    const stale = join(target, "ultramath-旧名");
+    mkdirSync(stale, { recursive: true });
+    writeFileSync(join(stale, "agent.cordis.yml"), VALID_CORDIS);
+    const result = syncPresetTrees(source, target, ["ultramath-旧名"]);
+    assert.deepEqual(result.retired, ["ultramath-旧名"]);
+    assert.ok(!existsSync(stale), "中文名退役目录应被删除");
   });
 });
 
@@ -284,6 +351,45 @@ describe("syncSkillTrees", () => {
     const result = syncSkillTrees(source, target);
     const failed = result.failed.find((entry) => entry.id === "ultramath");
     assert.ok(failed && failed.error.includes("论文.tex"), "缺论文.tex 应记录 failed");
+  });
+
+  test("scripts/ 随技能树同步(check_*.py + review_loop,开发期脚本不入) [v0.6.1]", () => {
+    const root = tmpWorkspace();
+    const source = addScripts(makeSkillSource(join(root, "src")));
+    const target = join(root, "dst");
+    const first = syncSkillTrees(source, target);
+    assert.deepEqual(first.synced, ["ultramath"]);
+    assert.deepEqual(first.failed, []);
+    assert.ok(existsSync(join(target, "ultramath", "scripts", "check_figures.py")), "check_figures.py 应同步");
+    assert.ok(existsSync(join(target, "ultramath", "scripts", "check_ai_taste.py")), "check_ai_taste.py 应同步");
+    assert.ok(existsSync(join(target, "ultramath", "scripts", "review_loop", "engine.py")), "review_loop/ 应同步");
+    assert.ok(!existsSync(join(target, "ultramath", "scripts", "calibrate.py")), "开发期脚本 calibrate.py 不应同步");
+    assert.ok(!existsSync(join(target, "ultramath", "scripts", "validate-package.mjs")), "开发期脚本 validate-package.mjs 不应同步");
+    const second = syncSkillTrees(source, target);
+    assert.deepEqual(second.current, ["ultramath"]);
+    assert.deepEqual(second.synced, []);
+  });
+
+  test("源含 scripts 但缺 check_figures.py 时进入 failed", () => {
+    const root = tmpWorkspace();
+    const source = addScripts(makeSkillSource(join(root, "src")));
+    rmSync(join(source, "scripts", "check_figures.py"));
+    const target = join(root, "dst");
+    const result = syncSkillTrees(source, target);
+    const failed = result.failed.find((entry) => entry.id === "ultramath");
+    assert.ok(failed && failed.error.includes("check_figures.py"), "缺 check_figures.py 应记录 failed");
+  });
+
+  test("中文脚本文件与中文技能目录共存时幂等同步 [Issue #1 回归]", () => {
+    const root = tmpWorkspace();
+    const source = addScripts(makeSkillSource(join(root, "src")));
+    const target = join(root, "dst");
+    syncSkillTrees(source, target);
+    const resync = syncSkillTrees(source, target);
+    assert.deepEqual(resync.current, ["ultramath"]);
+    assert.deepEqual(resync.failed, []);
+    const skillMd = readFileSync(join(target, "ultramath", "SKILL.md"), "utf8");
+    assert.equal(skillMd, VALID_SKILL, "中文/脚本混合树幂等后内容不变");
   });
 });
 

@@ -113,8 +113,9 @@ def check_format(paper_dir: Path) -> dict[str, Any]:
 
 
 def _run_checker_script(root: Path, script_name: str, args: list[str]) -> str:
-    """调用审稿/ 下的检查脚本,捕获输出。失败返回空串。"""
-    script_path = root / "审稿" / script_name
+    """调用 scripts/ 下的检查脚本,捕获输出。失败返回空串。"""
+    # v0.6.1: 随包脚本位于 scripts/（内部工作区曾用 审稿/ 目录,DSH 插件布局为 scripts/）
+    script_path = root / "scripts" / script_name
     if not script_path.is_file():
         return ""
     try:

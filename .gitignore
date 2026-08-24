@@ -5,3 +5,5 @@ node_modules/
 *.log
 lib/*.js.map
 .agent-teams/
+__pycache__/
+*.pyc
