@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **fix(presets)**: Windows 下将 5 个预设置的终端工具栈从 Git Bash 切换到 `terminal-pwsh` / `persistent-pwsh`（对齐 DSH 官方 `minimal` 预设），修复 Windows 下 Git Bash 在 DSH 沙箱 / ConPTY 中启动即退（`PTY shell exited during startup`）导致 bash 工具不可用的问题。
+- **fix(presets)**: 移除 `terminal-bash` 中硬编码的 Windows Git Bash `shellPath`（`C:\Program Files\Git\bin\bash.exe`），避免非 Windows 平台仍启用 bash 工具时指向不存在的 Windows 路径；非 Windows 保持默认 bash 行为。
+
 ## 0.6.3 (2026-08-24)
 
 - **fix(compat)**: 修复「点预设无法从标准模式切换到 UltraMath」——DSH 主机升级 `@deepseek-ai/dsh-tool-fs-search` 后，其配置 schema 把 `sampleOverCapGlobResults` 从可选改为必填（无默认值）。ultramath 的 5 个预设（主控 + 数学家/工程师/作家/审稿人）的 `tool-fs-search` 条目未声明该字段，导致挂载校验被拒（`$.sampleOverCapGlobResults missing required value`），整个预设切换失败。现在 5 个预设的 `tool-fs-search` 条目补齐 `config: { sampleOverCapGlobResults: false }`（与 router-standard 标准预设一致），切换恢复正常。
